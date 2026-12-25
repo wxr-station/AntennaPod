@@ -221,6 +221,10 @@ public class VideoPlayerControlsView extends FrameLayout {
         binding.durationLabel.setVisibility(visibility);
         binding.seekCardView.setVisibility(visibility);
         binding.seekBarContainer.setBackgroundResource(sideways ? R.drawable.wxr_bg_video_bottom : 0);
+        if (!sideways) {
+            binding.seekBarContainer.setPadding(0, 0, 0, 0);
+            binding.toolbarContainer.setPadding(0, 0, 0, 0);
+        }
         updateTitle();
     }
 
