@@ -74,6 +74,7 @@ import static android.widget.LinearLayout.LayoutParams.WRAP_CONTENT;
  */
 public class CoverFragment extends Fragment {
     private static final String TAG = "CoverFragment";
+    private static final int DETAILS_MIN_HEIGHT_DP = 400;
     private CoverFragmentBinding viewBinding;
     private Disposable disposable;
     private int displayedChapterIndex = -1;
@@ -363,6 +364,11 @@ public class CoverFragment extends Fragment {
             viewBinding.coverFragmentTextContainer.setLayoutParams(new LinearLayout.LayoutParams(0, MATCH_PARENT, 1));
         }
 
+        viewBinding.txtvEpisodeTitle.setMaxLines(isPortrait ? 2 : 1);
+        viewBinding.txtvEpisodeTitle.setEllipsize(isPortrait ? null : TextUtils.TruncateAt.END);
+        viewBinding.txtvPodcastTitle.setMaxLines(isPortrait ? 2 : 1);
+        viewBinding.episodeDetails.setVisibility(isPortrait || newConfig.screenHeightDp >= DETAILS_MIN_HEIGHT_DP
+                ? View.VISIBLE : View.GONE);
         ((ViewGroup) viewBinding.episodeDetails.getParent()).removeView(viewBinding.episodeDetails);
         ViewGroup holder = requireParentFragment().requireView().findViewById(R.id.episodeDetailsHolder);
         holder.removeAllViews();
