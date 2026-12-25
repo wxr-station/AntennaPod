@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 
 @UnstableApi
 public class ArtworkBitmapLoader implements BitmapLoader {
-    private final ListeningExecutorService executor =
+    private static final ListeningExecutorService EXECUTOR =
             MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor());
     private final Context context;
     private final int size;
@@ -37,7 +37,7 @@ public class ArtworkBitmapLoader implements BitmapLoader {
     @Override
     @NonNull
     public ListenableFuture<Bitmap> decodeBitmap(@NonNull byte[] data) {
-        return executor.submit(() -> Glide.with(context).asBitmap().load(data).submit().get());
+        return EXECUTOR.submit(() -> Glide.with(context).asBitmap().load(data).submit().get());
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ArtworkBitmapLoader implements BitmapLoader {
     }
 
     private ListenableFuture<Bitmap> load(String location, @Nullable String fallback) {
-        return executor.submit(() -> {
+        return EXECUTOR.submit(() -> {
             try {
                 return Glide.with(context).asBitmap().load(location).submit(size, size).get();
             } catch (ExecutionException e) {
