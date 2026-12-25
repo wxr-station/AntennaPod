@@ -314,7 +314,7 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
                 .setMessage(getString(R.string.access_sign_in_message, Uri.parse(origin).getAuthority()))
                 .setPositiveButton(R.string.access_sign_in, (dialog, which) -> {
                     isSigningIn = true;
-                    startActivity(AccessSignInActivity.getIntent(this, origin, false));
+                    startActivity(AccessSignInActivity.createIntent(this, origin, false));
                 })
                 .setNegativeButton(R.string.cancel_label, (dialog, which) -> finish())
                 .setOnCancelListener(dialog -> finish())

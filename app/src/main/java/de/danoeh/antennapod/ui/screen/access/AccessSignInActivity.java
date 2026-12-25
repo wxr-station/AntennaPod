@@ -34,7 +34,7 @@ public class AccessSignInActivity extends AppCompatActivity {
     private boolean isBrowserOpen;
 
     @NonNull
-    public static Intent getIntent(@NonNull Context context, @NonNull String origin, boolean refreshAfterwards) {
+    public static Intent createIntent(@NonNull Context context, @NonNull String origin, boolean refreshAfterwards) {
         return new Intent(context, AccessSignInActivity.class)
                 .putExtra(EXTRA_ORIGIN, origin)
                 .putExtra(EXTRA_REFRESH, refreshAfterwards);

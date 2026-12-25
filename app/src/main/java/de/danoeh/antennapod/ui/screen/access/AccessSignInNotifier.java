@@ -44,7 +44,7 @@ public class AccessSignInNotifier implements AccessAuth.Listener {
         lastMessage = SystemClock.elapsedRealtime();
         EventBus.getDefault().post(new MessageEvent(
                 context.getString(R.string.access_expired_message, Uri.parse(origin).getAuthority()),
-                activity -> activity.startActivity(AccessSignInActivity.getIntent(activity, origin, true)),
+                activity -> activity.startActivity(AccessSignInActivity.createIntent(activity, origin, true)),
                 context.getString(R.string.access_sign_in)));
     }
 
@@ -54,7 +54,7 @@ public class AccessSignInNotifier implements AccessAuth.Listener {
             return;
         }
         PendingIntent signIn = PendingIntent.getActivity(context, origin.hashCode(),
-                AccessSignInActivity.getIntent(context, origin, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                AccessSignInActivity.createIntent(context, origin, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String text = context.getString(R.string.access_expired_notification, Uri.parse(origin).getAuthority());
         NotificationManagerCompat.from(context).notify(origin, NOTIFICATION_ID,
