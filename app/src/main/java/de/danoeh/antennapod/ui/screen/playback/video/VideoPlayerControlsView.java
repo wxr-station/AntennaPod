@@ -217,7 +217,6 @@ public class VideoPlayerControlsView extends FrameLayout {
         binding.fullScreenButton.setContentDescription(getContext().getString(sideways
                 ? R.string.wxr_exit_full_screen : R.string.wxr_full_screen));
         int visibility = sideways ? View.VISIBLE : View.GONE;
-        binding.controlsContainer.setVisibility(controlsShowing ? visibility : View.GONE);
         binding.sbPosition.setVisibility(visibility);
         binding.durationLabel.setVisibility(visibility);
         binding.seekCardView.setVisibility(visibility);
@@ -288,15 +287,13 @@ public class VideoPlayerControlsView extends FrameLayout {
         }
         controlsShowing = true;
         binding.bottomControlsContainer.setVisibility(View.VISIBLE);
-        binding.controlsContainer.setVisibility(sideways ? View.VISIBLE : View.GONE);
+        binding.controlsContainer.setVisibility(View.VISIBLE);
         binding.toolbarContainer.setVisibility(View.VISIBLE);
         updateSkipSeconds();
         Animation animation = AnimationUtils.loadAnimation(getContext(), R.anim.fade_in);
         if (animation != null) {
             binding.bottomControlsContainer.startAnimation(animation);
-            if (sideways) {
-                binding.controlsContainer.startAnimation(animation);
-            }
+            binding.controlsContainer.startAnimation(animation);
             binding.toolbarContainer.startAnimation(animation);
         }
         resetAutoHide();
@@ -316,9 +313,7 @@ public class VideoPlayerControlsView extends FrameLayout {
             Animation animation = AnimationUtils.loadAnimation(getContext(), R.anim.fade_out);
             if (animation != null) {
                 binding.bottomControlsContainer.startAnimation(animation);
-                if (sideways) {
-                    binding.controlsContainer.startAnimation(animation);
-                }
+                binding.controlsContainer.startAnimation(animation);
                 binding.toolbarContainer.startAnimation(animation);
             }
         }
