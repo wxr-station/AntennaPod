@@ -221,6 +221,7 @@ public class Media3VideoPlayerActivity extends CastEnabledActivity implements To
             }
         }
         builder.setAspectRatio(aspectRatio);
+        builder.setActions(PictureInPictureActions.create(this, Util.shouldShowPlayButton(mediaController)));
 
         if (Build.VERSION.SDK_INT >= 31) {
             builder.setAutoEnterEnabled(true);
@@ -231,6 +232,14 @@ public class Media3VideoPlayerActivity extends CastEnabledActivity implements To
         }
 
         setPictureInPictureParams(builder.build());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            setupPictureInPicture();
+        }
     }
 
     @Override
@@ -318,6 +327,7 @@ public class Media3VideoPlayerActivity extends CastEnabledActivity implements To
         boolean buffering = mediaController != null && mediaController.getPlaybackState() == Player.STATE_BUFFERING;
         viewBinding.controlsView.setProgressBarVisibility(buffering ? View.VISIBLE : View.INVISIBLE);
         viewBinding.uprightPlayer.setBuffering(buffering);
+        setupPictureInPicture();
     }
 
     private void setupMedia3Listeners() {
