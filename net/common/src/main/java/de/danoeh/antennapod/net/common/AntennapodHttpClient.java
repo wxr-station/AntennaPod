@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import de.danoeh.antennapod.model.download.ProxyConfig;
+import de.danoeh.antennapod.net.common.access.AccessAuth;
 import de.danoeh.antennapod.net.ssl.SslClientSetup;
 import okhttp3.Cache;
 import okhttp3.Credentials;
@@ -64,6 +65,9 @@ public class AntennapodHttpClient {
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
         builder.interceptors().add(new BasicAuthorizationInterceptor());
         builder.interceptors().add(new UserAgentInterceptor());
+        if (AccessAuth.getInstance() != null) {
+            AccessAuth.getInstance().protect(builder);
+        }
 
         // set cookie handler
         CookieManager cm = new CookieManager();

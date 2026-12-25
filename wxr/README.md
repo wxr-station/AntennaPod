@@ -10,6 +10,7 @@ application ID (`io.github.wxrstation.antennapod`), so it installs beside the or
 - Solid play and pause icons, and round skip arrows with the number of seconds.
 - The system controls show round skip arrows and the picture of the episode. The next episode button is off by default.
 - A larger header on the page of a show, wide pictures for its videos, and a wide picture on the page of an episode.
+- Podcast servers behind Cloudflare Access work: the app signs in with the browser and keeps the login on the phone.
 
 Our own files are named `wxr_*`, or sit next to the code that uses them. Changes to upstream's files are kept small, so
 that new releases merge easily.
