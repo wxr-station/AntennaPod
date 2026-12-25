@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:background="#90000000">
+        android:background="@drawable/wxr_bg_video_top">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -28,7 +28,9 @@
             android:layout_height="wrap_content"
             android:minHeight="?attr/actionBarSize"
             app:navigationContentDescription="@string/toolbar_back_button_content_description"
-            app:navigationIcon="?homeAsUpIndicator" />
+            app:navigationIcon="@drawable/ic_arrow_down"
+            app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall"
+            app:titleTextAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
     </FrameLayout>
 
@@ -39,35 +41,80 @@
         android:layout_gravity="center"
         android:layoutDirection="ltr"
         android:background="@android:color/transparent"
+        android:gravity="center_vertical"
         android:padding="16dp"
         android:orientation="horizontal">
 
-        <ImageButton
-            android:id="@+id/rewindButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/rewind_label"
-            app:srcCompat="@drawable/ic_fast_rewind_video_white" />
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp">
+
+            <ImageButton
+                android:id="@+id/rewindButton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/wxr_bg_video_button"
+                android:contentDescription="@string/rewind_label"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                app:srcCompat="@drawable/wxr_skip_back" />
+
+            <TextView
+                android:id="@+id/rewindLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="9dp"
+                android:textStyle="bold"
+                android:translationY="1.2dp"
+                tools:ignore="SpUsage"
+                tools:text="10" />
+
+        </FrameLayout>
 
         <de.danoeh.antennapod.ui.screen.playback.PlayButton
             android:id="@+id/playButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_marginHorizontal="44dp"
+            android:background="@drawable/wxr_bg_video_button"
             android:contentDescription="@string/pause_label"
-            app:srcCompat="@drawable/ic_pause_video_white" />
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/wxr_play" />
 
-        <ImageButton
-            android:id="@+id/fastForwardButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/fast_forward_label"
-            app:srcCompat="@drawable/ic_fast_forward_video_white" />
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp">
+
+            <ImageButton
+                android:id="@+id/fastForwardButton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/wxr_bg_video_button"
+                android:contentDescription="@string/fast_forward_label"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                app:srcCompat="@drawable/wxr_skip_forward" />
+
+            <TextView
+                android:id="@+id/fastForwardLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="9dp"
+                android:textStyle="bold"
+                android:translationY="1.2dp"
+                tools:ignore="SpUsage"
+                tools:text="10" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -113,66 +160,53 @@
 
         </androidx.cardview.widget.CardView>
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/seekBarContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#90000000">
+            android:layoutDirection="ltr"
+            android:orientation="vertical">
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layoutDirection="ltr"
-                android:paddingTop="8dp">
-
-                <TextView
-                    android:id="@+id/positionLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
-                    android:layout_alignParentStart="true"
-                    android:layout_alignParentTop="true"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginLeft="8dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginRight="8dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/position_default_label"
-                    android:textColor="@color/white"
-                    android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical|end"
+                android:orientation="horizontal"
+                android:paddingEnd="4dp"
+                android:paddingStart="16dp">
 
                 <TextView
                     android:id="@+id/durationLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentRight="true"
-                    android:layout_alignParentEnd="true"
-                    android:layout_alignParentTop="true"
-                    android:layout_marginBottom="8dp"
-                    android:layout_marginLeft="8dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginRight="8dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/position_default_label"
-                    android:textColor="@color/white"
-                    android:textStyle="bold" />
-
-                <SeekBar
-                    android:id="@+id/sbPosition"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_toLeftOf="@+id/durationLabel"
-                    android:layout_toStartOf="@+id/durationLabel"
-                    android:layout_toRightOf="@+id/positionLabel"
-                    android:layout_toEndOf="@+id/positionLabel"
-                    android:layout_centerInParent="true"
-                    android:max="500" />
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/position_default_label"
+                    android:textColor="@color/white"
+                    android:textSize="14sp" />
 
-            </RelativeLayout>
+                <ImageButton
+                    android:id="@+id/fullScreenButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/wxr_exit_full_screen"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/wxr_fullscreen_exit" />
 
-        </FrameLayout>
+            </LinearLayout>
+
+            <de.danoeh.antennapod.ui.screen.playback.audio.ChapterSeekBar
+                android:id="@+id/sbPosition"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:max="500" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

@@ -30,6 +30,7 @@ import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.ui.appstartintent.MediaButtonStarter;
 import de.danoeh.antennapod.ui.episodes.ImageResourceUtils;
 import de.danoeh.antennapod.ui.screen.playback.PlayButton;
+import de.danoeh.antennapod.ui.screen.playback.video.ListenOnly;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -70,7 +71,7 @@ public class ExternalPlayerFragment extends Fragment {
             Log.d(TAG, "layoutInfo was clicked");
 
             if (currentMedia != null) {
-                if (currentMedia.getMediaType() == MediaType.AUDIO) {
+                if (!isShownAsVideo()) {
                     ((MainActivity) getActivity()).getBottomSheet().setState(BottomSheetBehavior.STATE_EXPANDED);
                 } else {
                     Intent intent = PlaybackService.getPlayerActivityIntent(getActivity(), currentMedia);
@@ -153,6 +154,10 @@ public class ExternalPlayerFragment extends Fragment {
                         () -> ((MainActivity) getActivity()).setPlayerVisible(false));
     }
 
+    private boolean isShownAsVideo() {
+        return currentMedia.getMediaType() == MediaType.VIDEO && !ListenOnly.isActive(getContext());
+    }
+
     private void updateUi(Playable media) {
         if (media == null) {
             return;
@@ -180,7 +185,7 @@ public class ExternalPlayerFragment extends Fragment {
                 .apply(options)
                 .into(imgvCover);
 
-        if (currentMedia.getMediaType() == MediaType.VIDEO) {
+        if (isShownAsVideo()) {
             butPlay.setVisibility(View.GONE);
             ((MainActivity) getActivity()).getBottomSheet().setLocked(true);
             ((MainActivity) getActivity()).getBottomSheet().setState(BottomSheetBehavior.STATE_COLLAPSED);

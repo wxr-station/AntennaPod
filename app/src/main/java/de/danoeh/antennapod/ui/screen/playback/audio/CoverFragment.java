@@ -13,10 +13,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -101,7 +103,7 @@ public class CoverFragment extends Fragment {
             }
         });
         viewBinding.openDescription.setOnClickListener(view -> ((AudioPlayerFragment) requireParentFragment())
-                .scrollToPage(AudioPlayerFragment.POS_DESCRIPTION, true));
+                .toggleDescription());
         ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
                 viewBinding.txtvPodcastTitle.getCurrentTextColor(), BlendModeCompat.SRC_IN);
         viewBinding.butNextChapter.setColorFilter(colorFilter);
@@ -362,10 +364,15 @@ public class CoverFragment extends Fragment {
         }
 
         ((ViewGroup) viewBinding.episodeDetails.getParent()).removeView(viewBinding.episodeDetails);
+        ViewGroup holder = requireParentFragment().requireView().findViewById(R.id.episodeDetailsHolder);
+        holder.removeAllViews();
+        holder.setVisibility(isPortrait ? View.VISIBLE : View.GONE);
         if (isPortrait) {
-            viewBinding.coverFragment.addView(viewBinding.episodeDetails);
+            holder.addView(viewBinding.episodeDetails, new FrameLayout.LayoutParams(
+                    WRAP_CONTENT, viewBinding.episodeDetails.getLayoutParams().height, Gravity.CENTER_HORIZONTAL));
         } else {
-            viewBinding.coverFragmentTextContainer.addView(viewBinding.episodeDetails);
+            viewBinding.coverFragmentTextContainer.addView(viewBinding.episodeDetails,
+                    new LinearLayout.LayoutParams(WRAP_CONTENT, viewBinding.episodeDetails.getLayoutParams().height));
         }
     }
 

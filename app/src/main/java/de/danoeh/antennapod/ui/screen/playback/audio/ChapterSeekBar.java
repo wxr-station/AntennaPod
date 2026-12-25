@@ -44,7 +44,7 @@ public class ChapterSeekBar extends androidx.appcompat.widget.AppCompatSeekBar {
         density = context.getResources().getDisplayMetrics().density;
 
         paintBackground.setColor(ThemeUtils.getColorFromAttr(getContext(), R.attr.colorSurfaceVariant));
-        paintBackground.setAlpha(128);
+        paintBackground.setAlpha(200);
         paintProgressPrimary.setColor(ThemeUtils.getColorFromAttr(getContext(), R.attr.colorPrimary));
     }
 
@@ -78,8 +78,8 @@ public class ChapterSeekBar extends androidx.appcompat.widget.AppCompatSeekBar {
     @Override
     protected synchronized void onDraw(Canvas canvas) {
         center = (getBottom() - getPaddingBottom() - getTop() - getPaddingTop()) / 2.0f;
-        top = center - density * 1.5f;
-        bottom = center + density * 1.5f;
+        top = center - density * 3.0f;
+        bottom = center + density * 3.0f;
         width = (float) (getRight() - getPaddingRight() - getLeft() - getPaddingLeft());
         progressSecondary = getSecondaryProgress() / (float) getMax() * width;
         progressPrimary = getProgress() / (float) getMax() * width;
@@ -104,15 +104,15 @@ public class ChapterSeekBar extends androidx.appcompat.widget.AppCompatSeekBar {
     private void drawProgressChapters(Canvas canvas) {
         final int saveCount = canvas.save();
         int currChapter = 1;
-        float chapterMargin = density * 1.2f;
-        float topExpanded = center - density * 2.0f;
-        float bottomExpanded = center + density * 2.0f;
+        float chapterMargin = density * 3.0f;
+        float topExpanded = center - density * 4.0f;
+        float bottomExpanded = center + density * 4.0f;
 
         canvas.translate(getPaddingLeft(), getPaddingTop());
 
         for (int i = 1; i < dividerPos.length; i++) {
-            float right = dividerPos[i] * width - chapterMargin;
             float left = dividerPos[i - 1] * width;
+            float right = Math.max(left, dividerPos[i] * width - chapterMargin);
             float rightCurr = dividerPos[currChapter] * width - chapterMargin;
             float leftCurr = dividerPos[currChapter - 1] * width;
 

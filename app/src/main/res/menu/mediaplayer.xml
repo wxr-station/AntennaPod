@@ -19,14 +19,21 @@
         android:id="@+id/disable_sleeptimer_item"
         android:icon="@drawable/ic_sleep_off"
         android:visible="false"
-        custom:showAsAction="always"
+        custom:showAsAction="never"
         android:title="@string/sleep_timer_label">
     </item>
     <item
         android:id="@+id/set_sleeptimer_item"
         android:icon="@drawable/ic_sleep"
-        custom:showAsAction="always"
+        custom:showAsAction="never"
         android:title="@string/set_sleeptimer_label">
+    </item>
+
+    <item
+        android:id="@id/skip_episode_item"
+        android:title="@string/skip_episode_label"
+        android:visible="false"
+        custom:showAsAction="never">
     </item>
 
     <item
@@ -91,7 +98,7 @@
         android:id="@+id/share_item"
         android:icon="@drawable/ic_share"
         android:menuCategory="container"
-        custom:showAsAction="always"
+        custom:showAsAction="never"
         android:title="@string/share_label">
     </item>
 </menu>

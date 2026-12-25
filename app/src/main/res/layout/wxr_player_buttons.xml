@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <LinearLayout
+        android:id="@+id/player_control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/rewindHolder"
+            android:layout_width="@dimen/wxr_skip_button_size"
+            android:layout_height="@dimen/wxr_skip_button_size">
+
+            <ImageButton
+                android:id="@+id/butRev"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/wxr_bg_skip_button"
+                android:contentDescription="@string/rewind_label"
+                android:scaleType="center"
+                app:srcCompat="@drawable/wxr_skip_back" />
+
+            <TextView
+                android:id="@+id/txtvRev"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:clickable="false"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:textColor="?attr/action_icon_color"
+                android:textSize="10.5dp"
+                android:textStyle="bold"
+                android:translationY="1.5dp"
+                tools:ignore="SpUsage"
+                tools:text="10" />
+
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/playHolder"
+            android:layout_width="@dimen/wxr_play_button_size"
+            android:layout_height="@dimen/wxr_play_button_size"
+            android:layout_marginHorizontal="20dp">
+
+            <de.danoeh.antennapod.ui.screen.playback.PlayButton
+                android:id="@+id/butPlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/wxr_bg_play_button"
+                android:contentDescription="@string/pause_label"
+                android:scaleType="center"
+                app:srcCompat="@drawable/wxr_play"
+                app:tint="?attr/colorOnPrimary" />
+
+            <ProgressBar
+                android:id="@+id/progLoading"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:indeterminateTint="?attr/colorOnPrimary"
+                android:visibility="gone"
+                style="?android:attr/progressBarStyle" />
+
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/fastForwardHolder"
+            android:layout_width="@dimen/wxr_skip_button_size"
+            android:layout_height="@dimen/wxr_skip_button_size">
+
+            <ImageButton
+                android:id="@+id/butFF"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/wxr_bg_skip_button"
+                android:contentDescription="@string/fast_forward_label"
+                android:scaleType="center"
+                app:srcCompat="@drawable/wxr_skip_forward" />
+
+            <TextView
+                android:id="@+id/txtvFF"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:clickable="false"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:textColor="?attr/action_icon_color"
+                android:textSize="10.5dp"
+                android:textStyle="bold"
+                android:translationY="1.5dp"
+                tools:ignore="SpUsage"
+                tools:text="30" />
+
+        </FrameLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/pills"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/speedPill"
+            style="@style/Widget.Wxr.Pill"
+            app:icon="@drawable/ic_playback_speed"
+            tools:text="1.0×" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sleepPill"
+            android:text="@string/wxr_sleep"
+            style="@style/Widget.Wxr.Pill"
+            app:icon="@drawable/wxr_moon" />
+
+        <Space
+            android:id="@+id/modeSpace"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/modePill"
+            android:text="@string/wxr_listen_only"
+            style="@style/Widget.Wxr.Pill"
+            app:icon="@drawable/wxr_headphones" />
+
+    </LinearLayout>
+
+</merge>

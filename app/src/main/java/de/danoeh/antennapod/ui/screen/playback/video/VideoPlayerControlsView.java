@@ -25,16 +25,21 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.databinding.VideoPlayerControlsBinding;
+import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.model.playback.Playable;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.common.Converter;
+import de.danoeh.antennapod.ui.episodes.PlaybackSpeedUtils;
 import de.danoeh.antennapod.ui.episodes.TimeSpeedConverter;
 import de.danoeh.antennapod.ui.screen.feed.preferences.SkipPreferenceDialog;
+import de.danoeh.antennapod.ui.screen.playback.PlayerTime;
 import de.danoeh.antennapod.event.playback.PlaybackPositionEvent;
 import de.danoeh.antennapod.event.playback.SpeedChangedEvent;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+
+import java.text.NumberFormat;
 
 public class VideoPlayerControlsView extends FrameLayout {
     private static final long AUTO_HIDE_DELAY_MS = 2500;
@@ -44,6 +49,8 @@ public class VideoPlayerControlsView extends FrameLayout {
     private long lastScreenTap = 0;
     private final Point tapDownPosition = new Point();
     private final Handler autoHideHandler = new Handler(Looper.getMainLooper());
+    private boolean sideways = true;
+    private FeedMedia media;
     private int maxInsetBottom = 0;
     private float seekProgress = 0f;
     private int currentDuration = 0;
@@ -57,6 +64,9 @@ public class VideoPlayerControlsView extends FrameLayout {
         void onFastForward();
 
         void onSeek(int positionMs);
+
+        default void onToggleFullScreen() {
+        }
     }
 
     private ControlsListener listener;
@@ -102,7 +112,6 @@ public class VideoPlayerControlsView extends FrameLayout {
     private void init() {
         binding = VideoPlayerControlsBinding.inflate(LayoutInflater.from(getContext()), this, true);
         hideControls(false);
-        binding.playButton.setIsVideoScreen(true);
         binding.playButton.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onPlayPause();
@@ -119,7 +128,7 @@ public class VideoPlayerControlsView extends FrameLayout {
 
         binding.rewindButton.setOnLongClickListener(v -> {
             SkipPreferenceDialog.showSkipPreference(getContext(),
-                    SkipPreferenceDialog.SkipDirection.SKIP_REWIND, null);
+                    SkipPreferenceDialog.SkipDirection.SKIP_REWIND, binding.rewindLabel);
             return true;
         });
 
@@ -132,7 +141,7 @@ public class VideoPlayerControlsView extends FrameLayout {
 
         binding.fastForwardButton.setOnLongClickListener(v -> {
             SkipPreferenceDialog.showSkipPreference(getContext(),
-                    SkipPreferenceDialog.SkipDirection.SKIP_FORWARD, null);
+                    SkipPreferenceDialog.SkipDirection.SKIP_FORWARD, binding.fastForwardLabel);
             return true;
         });
 
@@ -141,7 +150,13 @@ public class VideoPlayerControlsView extends FrameLayout {
             resetAutoHide();
         });
 
-        binding.bottomControlsContainer.setOnTouchListener((view, motionEvent) -> true);
+        binding.fullScreenButton.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onToggleFullScreen();
+            }
+        });
+
+        binding.seekBarContainer.setOnTouchListener((view, motionEvent) -> sideways);
 
         binding.sbPosition.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -181,7 +196,8 @@ public class VideoPlayerControlsView extends FrameLayout {
         });
 
         ViewCompat.setOnApplyWindowInsetsListener(this, (v, insets) -> {
-            Insets systemBarInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets systemBarInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
             maxInsetBottom = Math.max(maxInsetBottom, systemBarInsets.bottom);
             int horizontal = Math.max(systemBarInsets.left, systemBarInsets.right);
             binding.seekBarContainer.setPadding(horizontal, 0, horizontal, maxInsetBottom);
@@ -192,6 +208,33 @@ public class VideoPlayerControlsView extends FrameLayout {
 
     public void setListener(ControlsListener listener) {
         this.listener = listener;
+    }
+
+    public void setSideways(boolean sideways) {
+        this.sideways = sideways;
+        binding.fullScreenButton.setImageResource(sideways
+                ? R.drawable.wxr_fullscreen_exit : R.drawable.wxr_fullscreen);
+        binding.fullScreenButton.setContentDescription(getContext().getString(sideways
+                ? R.string.wxr_exit_full_screen : R.string.wxr_full_screen));
+        int visibility = sideways ? View.VISIBLE : View.GONE;
+        binding.controlsContainer.setVisibility(controlsShowing ? visibility : View.GONE);
+        binding.sbPosition.setVisibility(visibility);
+        binding.durationLabel.setVisibility(visibility);
+        binding.seekCardView.setVisibility(visibility);
+        binding.seekBarContainer.setBackgroundResource(sideways ? R.drawable.wxr_bg_video_bottom : 0);
+        updateTitle();
+    }
+
+    public void setMedia(FeedMedia media) {
+        this.media = media;
+        binding.sbPosition.setDividerPos(PlayerTime.getChapterDividers(media.getChapters(), media.getDuration()));
+        updateTitle();
+        updatePosition(media.getPosition(), media.getDuration(), PlaybackSpeedUtils.getCurrentPlaybackSpeed(media));
+    }
+
+    private void updateTitle() {
+        binding.toolbar.setTitle(sideways && media != null ? media.getEpisodeTitle() : null);
+        binding.toolbar.setSubtitle(sideways && media != null ? media.getFeedTitle() : null);
     }
 
     public Toolbar getToolbar() {
@@ -213,14 +256,13 @@ public class VideoPlayerControlsView extends FrameLayout {
             return;
         }
 
-        binding.positionLabel.setText(Converter.getDurationStringLong(currentPosition));
-
-        if (UserPreferences.shouldShowRemainingTime()) {
-            int remainingTime = converter.convert(durationMs - positionMs);
-            binding.durationLabel.setText("-" + Converter.getDurationStringLong(remainingTime));
-        } else {
-            binding.durationLabel.setText(Converter.getDurationStringLong(duration));
-        }
+        String chapter = media == null ? null : PlayerTime.getChapterTitle(media.getChapters(), positionMs);
+        String time = getContext().getString(R.string.wxr_position_and_duration, PlayerTime.format(currentPosition),
+                UserPreferences.shouldShowRemainingTime()
+                        ? "−" + PlayerTime.format(converter.convert(durationMs - positionMs))
+                        : PlayerTime.format(duration));
+        binding.durationLabel.setText(chapter == null ? time
+                : getContext().getString(R.string.wxr_podcast_and_date, time, chapter));
 
         float progress = ((float) currentPosition) / duration;
         binding.sbPosition.setProgress((int) (progress * binding.sbPosition.getMax()));
@@ -246,15 +288,23 @@ public class VideoPlayerControlsView extends FrameLayout {
         }
         controlsShowing = true;
         binding.bottomControlsContainer.setVisibility(View.VISIBLE);
-        binding.controlsContainer.setVisibility(View.VISIBLE);
+        binding.controlsContainer.setVisibility(sideways ? View.VISIBLE : View.GONE);
         binding.toolbarContainer.setVisibility(View.VISIBLE);
+        updateSkipSeconds();
         Animation animation = AnimationUtils.loadAnimation(getContext(), R.anim.fade_in);
         if (animation != null) {
             binding.bottomControlsContainer.startAnimation(animation);
-            binding.controlsContainer.startAnimation(animation);
+            if (sideways) {
+                binding.controlsContainer.startAnimation(animation);
+            }
             binding.toolbarContainer.startAnimation(animation);
         }
         resetAutoHide();
+    }
+
+    private void updateSkipSeconds() {
+        binding.rewindLabel.setText(NumberFormat.getInstance().format(UserPreferences.getRewindSecs()));
+        binding.fastForwardLabel.setText(NumberFormat.getInstance().format(UserPreferences.getFastForwardSecs()));
     }
 
     public void hideControls(boolean animate) {
@@ -266,7 +316,9 @@ public class VideoPlayerControlsView extends FrameLayout {
             Animation animation = AnimationUtils.loadAnimation(getContext(), R.anim.fade_out);
             if (animation != null) {
                 binding.bottomControlsContainer.startAnimation(animation);
-                binding.controlsContainer.startAnimation(animation);
+                if (sideways) {
+                    binding.controlsContainer.startAnimation(animation);
+                }
                 binding.toolbarContainer.startAnimation(animation);
             }
         }
@@ -355,10 +407,10 @@ public class VideoPlayerControlsView extends FrameLayout {
 
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) binding.skipAnimationImage.getLayoutParams();
         if (isForward) {
-            binding.skipAnimationImage.setImageResource(R.drawable.ic_fast_forward_video_white);
+            binding.skipAnimationImage.setImageResource(R.drawable.wxr_skip_forward);
             params.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
         } else {
-            binding.skipAnimationImage.setImageResource(R.drawable.ic_fast_rewind_video_white);
+            binding.skipAnimationImage.setImageResource(R.drawable.wxr_skip_back);
             params.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
         }
 

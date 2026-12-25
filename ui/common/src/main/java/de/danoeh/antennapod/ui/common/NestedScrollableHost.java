@@ -103,7 +103,7 @@ public class NestedScrollableHost extends FrameLayout {
             public boolean onPreDraw() {
                 View v = (View) getParent();
                 while (v != null && !(v instanceof ViewPager2) || isntSameDirection(v)) {
-                    v = (View) v.getParent();
+                    v = v.getParent() instanceof View ? (View) v.getParent() : null;
                 }
                 parentViewPager = (ViewPager2) v;
 

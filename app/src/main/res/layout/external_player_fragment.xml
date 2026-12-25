@@ -63,8 +63,8 @@
             android:background="?attr/selectableItemBackground"
             android:scaleType="fitCenter"
             android:padding="8dp"
-            app:srcCompat="@drawable/ic_play_48dp"
-            tools:src="@drawable/ic_play_48dp" />
+            app:srcCompat="@drawable/wxr_play"
+            tools:src="@drawable/wxr_play" />
 
     </LinearLayout>
 

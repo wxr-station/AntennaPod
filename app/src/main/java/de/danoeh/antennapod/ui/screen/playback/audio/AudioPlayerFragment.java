@@ -34,22 +34,21 @@ import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
 import de.danoeh.antennapod.ui.appstartintent.MediaButtonStarter;
 import de.danoeh.antennapod.ui.appstartintent.OnlineFeedviewActivityStarter;
+import de.danoeh.antennapod.ui.appstartintent.VideoPlayerActivityStarter;
 import de.danoeh.antennapod.ui.chapters.ChapterUtils;
 import de.danoeh.antennapod.ui.episodes.PlaybackSpeedUtils;
 import de.danoeh.antennapod.ui.episodes.TimeSpeedConverter;
 import de.danoeh.antennapod.ui.screen.playback.MediaPlayerErrorDialog;
 import de.danoeh.antennapod.ui.screen.playback.PlayButton;
+import de.danoeh.antennapod.ui.screen.playback.PlayerButtonsView;
+import de.danoeh.antennapod.ui.screen.playback.PlayerTime;
 import de.danoeh.antennapod.ui.screen.playback.SleepTimerDialog;
 import de.danoeh.antennapod.ui.screen.playback.TranscriptDialogFragment;
-import de.danoeh.antennapod.ui.screen.playback.VariableSpeedDialog;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.util.Collections;
-import java.util.List;
 
 import de.danoeh.antennapod.BuildConfig;
 import de.danoeh.antennapod.R;
@@ -68,6 +67,7 @@ import de.danoeh.antennapod.ui.episodeslist.FeedItemMenuHandler;
 import de.danoeh.antennapod.model.feed.Chapter;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
+import de.danoeh.antennapod.model.playback.MediaType;
 import de.danoeh.antennapod.model.playback.Playable;
 import de.danoeh.antennapod.playback.cast.CastEnabledActivity;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
@@ -86,7 +86,7 @@ public class AudioPlayerFragment extends Fragment implements
     public static final int POS_DESCRIPTION = 1;
     private static final int NUM_CONTENT_FRAGMENTS = 2;
 
-    private TextView txtvPlaybackSpeed;
+    private PlayerButtonsView playerButtons;
     private ViewPager2 pager;
     private TextView txtvPosition;
     private TextView txtvLength;
@@ -96,7 +96,7 @@ public class AudioPlayerFragment extends Fragment implements
     private PlayButton butPlay;
     private ImageButton butFF;
     private TextView txtvFF;
-    private ImageButton butSkip;
+    private TextView txtvChapter;
     private MaterialToolbar toolbar;
     private ProgressBar progressIndicator;
     private CardView cardViewSeek;
@@ -127,7 +127,11 @@ public class AudioPlayerFragment extends Fragment implements
                 .replace(R.id.playerFragment, externalPlayerFragment, ExternalPlayerFragment.TAG)
                 .commit();
 
-        txtvPlaybackSpeed = root.findViewById(R.id.txtvPlaybackSpeed);
+        playerButtons = root.findViewById(R.id.playerButtons);
+        playerButtons.setup(getChildFragmentManager());
+        playerButtons.getModePill().setText(R.string.wxr_watch);
+        playerButtons.getModePill().setIconResource(R.drawable.wxr_watch);
+        playerButtons.getModePill().setOnClickListener(v -> new VideoPlayerActivityStarter(getContext()).start());
         sbPosition = root.findViewById(R.id.sbPosition);
         txtvPosition = root.findViewById(R.id.txtvPosition);
         txtvLength = root.findViewById(R.id.txtvLength);
@@ -136,15 +140,13 @@ public class AudioPlayerFragment extends Fragment implements
         butPlay = root.findViewById(R.id.butPlay);
         butFF = root.findViewById(R.id.butFF);
         txtvFF = root.findViewById(R.id.txtvFF);
-        butSkip = root.findViewById(R.id.butSkip);
+        txtvChapter = root.findViewById(R.id.txtvChapter);
         progressIndicator = root.findViewById(R.id.progLoading);
         cardViewSeek = root.findViewById(R.id.cardViewSeek);
         txtvSeek = root.findViewById(R.id.txtvSeek);
 
         setupLengthTextView();
         setupControlButtons();
-        final ImageButton butPlaybackSpeed = root.findViewById(R.id.butPlaybackSpeed);
-        butPlaybackSpeed.setOnClickListener(v -> new VariableSpeedDialog().show(getChildFragmentManager(), null));
         sbPosition.setOnSeekBarChangeListener(this);
 
         pager = root.findViewById(R.id.pager);
@@ -171,20 +173,7 @@ public class AudioPlayerFragment extends Fragment implements
             return;
         }
 
-        float[] dividerPos = null;
-
-        if (currentMedia.getChapters() != null && !currentMedia.getChapters().isEmpty()) {
-            List<Chapter> chapters = currentMedia.getChapters();
-            int duration = currentMedia.getDuration();
-            if (duration > 0) {
-                dividerPos = new float[chapters.size()];
-                for (int i = 0; i < chapters.size(); i++) {
-                    dividerPos[i] = chapters.get(i).getStart() / (float) duration;
-                }
-            }
-        }
-
-        sbPosition.setDividerPos(dividerPos);
+        sbPosition.setDividerPos(PlayerTime.getChapterDividers(currentMedia.getChapters(), currentMedia.getDuration()));
     }
 
     private void setupControlButtons() {
@@ -247,14 +236,15 @@ public class AudioPlayerFragment extends Fragment implements
                     SkipPreferenceDialog.SkipDirection.SKIP_FORWARD, txtvFF);
             return false;
         });
-        butSkip.setOnClickListener(v -> {
-            if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
-                PlaybackController.bindToMedia3Service(getContext(), MediaController::seekToNextMediaItem);
-            } else {
-                getActivity().sendBroadcast(
-                        MediaButtonStarter.createIntent(getContext(), KeyEvent.KEYCODE_MEDIA_NEXT));
-            }
-        });
+    }
+
+    private void skipEpisode() {
+        if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
+            PlaybackController.bindToMedia3Service(getContext(), MediaController::seekToNextMediaItem);
+        } else {
+            getActivity().sendBroadcast(
+                    MediaButtonStarter.createIntent(getContext(), KeyEvent.KEYCODE_MEDIA_NEXT));
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -294,8 +284,7 @@ public class AudioPlayerFragment extends Fragment implements
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void updatePlaybackSpeedButton(SpeedChangedEvent event) {
-        String speedStr = new DecimalFormat("0.00").format(event.getNewSpeed());
-        txtvPlaybackSpeed.setText(speedStr);
+        playerButtons.setSpeed(event.getNewSpeed());
     }
 
     private void loadMediaInfo(boolean includingChapters) {
@@ -331,6 +320,7 @@ public class AudioPlayerFragment extends Fragment implements
         updatePosition(new PlaybackPositionEvent(currentMedia.getPosition(), currentMedia.getDuration()));
         updatePlaybackSpeedButton(new SpeedChangedEvent(PlaybackSpeedUtils.getCurrentPlaybackSpeed(currentMedia)));
         setChapterDividers();
+        playerButtons.setModePillVisible(currentMedia.getMediaType() == MediaType.VIDEO);
         setupOptionsMenu();
         boolean isPlaying = PlaybackService.isRunning
                 && PlaybackPreferences.getCurrentPlayerStatus() == PlaybackPreferences.PLAYER_STATUS_PLAYING;
@@ -358,8 +348,7 @@ public class AudioPlayerFragment extends Fragment implements
         super.onStart();
         loadMediaInfo(false);
         EventBus.getDefault().register(this);
-        txtvRev.setText(NumberFormat.getInstance().format(UserPreferences.getRewindSecs()));
-        txtvFF.setText(NumberFormat.getInstance().format(UserPreferences.getFastForwardSecs()));
+        playerButtons.updateSkipSeconds();
     }
 
     @Override
@@ -405,18 +394,20 @@ public class AudioPlayerFragment extends Fragment implements
             Log.w(TAG, "Could not react to position observer update because of invalid time");
             return;
         }
-        txtvPosition.setText(Converter.getDurationStringLong(convertedPosition));
+        txtvPosition.setText(PlayerTime.format(convertedPosition));
+        txtvChapter.setText(currentMedia != null
+                ? PlayerTime.getChapterTitle(currentMedia.getChapters(), event.getPosition()) : null);
         txtvPosition.setContentDescription(getString(R.string.position,
                 Converter.getDurationStringLocalized(getContext(), convertedPosition)));
         showTimeLeft = UserPreferences.shouldShowRemainingTime();
         if (showTimeLeft) {
             txtvLength.setContentDescription(getString(R.string.remaining_time,
                     Converter.getDurationStringLocalized(getContext(), remainingTime)));
-            txtvLength.setText(((remainingTime > 0) ? "-" : "") + Converter.getDurationStringLong(remainingTime));
+            txtvLength.setText(((remainingTime > 0) ? "−" : "") + PlayerTime.format(remainingTime));
         } else {
             txtvLength.setContentDescription(getString(R.string.chapter_duration,
                     Converter.getDurationStringLocalized(getContext(), convertedDuration)));
-            txtvLength.setText(Converter.getDurationStringLong(convertedDuration));
+            txtvLength.setText(PlayerTime.format(convertedDuration));
         }
 
         if (!sbPosition.isPressed()) {
@@ -517,6 +508,7 @@ public class AudioPlayerFragment extends Fragment implements
         toolbar.getMenu().findItem(R.id.open_feed_item).setVisible(true);
         FeedItemMenuHandler.onPrepareMenu(toolbar.getMenu(),
                 Collections.singletonList(currentMedia.getItem()));
+        toolbar.getMenu().findItem(R.id.skip_episode_item).setVisible(true);
         ((CastEnabledActivity) getActivity()).requestCastButton(toolbar.getMenu());
     }
 
@@ -524,6 +516,11 @@ public class AudioPlayerFragment extends Fragment implements
     public boolean onMenuItemClick(MenuItem item) {
         if (currentMedia == null) {
             return false;
+        }
+
+        if (item.getItemId() == R.id.skip_episode_item) {
+            skipEpisode();
+            return true;
         }
 
         final @Nullable FeedItem feedItem = currentMedia.getItem();
@@ -607,6 +604,10 @@ public class AudioPlayerFragment extends Fragment implements
         if (visibleChild instanceof ItemDescriptionFragment) {
             ((ItemDescriptionFragment) visibleChild).scrollToTop();
         }
+    }
+
+    public void toggleDescription() {
+        scrollToPage(pager.getCurrentItem() == POS_DESCRIPTION ? POS_COVER : POS_DESCRIPTION, true);
     }
 
     public void scrollToPage(int page) {
