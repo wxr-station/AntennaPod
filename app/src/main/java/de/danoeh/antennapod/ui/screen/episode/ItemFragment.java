@@ -1,9 +1,11 @@
 package de.danoeh.antennapod.ui.screen.episode;
 
 import android.content.Context;
+import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.text.Layout;
 import android.text.TextUtils;
+import android.text.format.Formatter;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -14,8 +16,6 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.FitCenter;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.bumptech.glide.request.RequestOptions;
 import com.skydoves.balloon.ArrowOrientation;
 import com.skydoves.balloon.ArrowOrientationRules;
@@ -58,7 +58,9 @@ import de.danoeh.antennapod.ui.common.DateFormatter;
 import de.danoeh.antennapod.ui.common.ImagePlaceholder;
 import de.danoeh.antennapod.ui.common.ThemeUtils;
 import de.danoeh.antennapod.ui.episodes.ImageResourceUtils;
+import de.danoeh.antennapod.ui.glide.FastBlurTransformation;
 import de.danoeh.antennapod.ui.screen.feed.FeedItemlistFragment;
+import de.danoeh.antennapod.ui.screen.playback.PlayerTime;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -272,12 +274,21 @@ public class ItemFragment extends Fragment {
             viewBinding.nonSubscribedWarningLabel.setVisibility(View.VISIBLE);
             viewBinding.nonSubscribedWarningLabel.setOnClickListener(v -> openPodcast());
         }
-        float radius = 8 * getResources().getDisplayMetrics().density;
         RequestOptions options = new RequestOptions()
-                .error(ImagePlaceholder.getDrawable(getContext(), radius))
-                .transform(new FitCenter(),
-                        new RoundedCorners((int) radius))
+                .error(ImagePlaceholder.getDrawable(getContext(), 0))
+                .fitCenter()
                 .dontAnimate();
+        RequestOptions backgroundOptions = new RequestOptions()
+                .transform(new FastBlurTransformation())
+                .dontAnimate();
+        viewBinding.imgvCoverBackground.setColorFilter(new LightingColorFilter(0xff999999, 0x000000));
+        Glide.with(this)
+                .load(item.getImageLocation())
+                .error(Glide.with(this)
+                        .load(ImageResourceUtils.getFallbackImageLocation(item))
+                        .apply(backgroundOptions))
+                .apply(backgroundOptions)
+                .into(viewBinding.imgvCoverBackground);
         Glide.with(this)
                 .load(item.getImageLocation())
                 .error(Glide.with(this)
@@ -305,14 +316,17 @@ public class ItemFragment extends Fragment {
             actionButton2 = new VisitWebsiteActionButton(item);
             viewBinding.noMediaLabel.setVisibility(View.VISIBLE);
             viewBinding.txtvDuration.setVisibility(View.GONE);
-            viewBinding.separatorIcons.setVisibility(View.GONE);
+            viewBinding.txtvSize.setVisibility(View.GONE);
+            viewBinding.separatorSize.setVisibility(View.GONE);
         } else {
             viewBinding.noMediaLabel.setVisibility(View.GONE);
             boolean hasDuration = media.getDuration() > 0;
             viewBinding.txtvDuration.setVisibility(hasDuration ? View.VISIBLE : View.GONE);
-            viewBinding.separatorIcons.setVisibility(hasDuration ? View.VISIBLE : View.GONE);
+            viewBinding.txtvSize.setVisibility(media.getSize() > 0 ? View.VISIBLE : View.GONE);
+            viewBinding.separatorSize.setVisibility(media.getSize() > 0 ? View.VISIBLE : View.GONE);
+            viewBinding.txtvSize.setText(Formatter.formatShortFileSize(getContext(), media.getSize()));
             if (hasDuration) {
-                viewBinding.txtvDuration.setText(Converter.getDurationStringLong(media.getDuration()));
+                viewBinding.txtvDuration.setText(PlayerTime.format(media.getDuration()));
                 viewBinding.txtvDuration.setContentDescription(
                         Converter.getDurationStringLocalized(getContext(), media.getDuration()));
             }

@@ -149,12 +149,14 @@ public class MediaLibrarySessionCallback implements MediaLibraryService.MediaLib
     private ImmutableList<CommandButton> buildCustomLayout() {
         ImmutableList.Builder<CommandButton> buttons = ImmutableList.builder();
 
-        buttons.add(new CommandButton.Builder(CommandButton.ICON_REWIND)
+        buttons.add(new CommandButton.Builder(CommandButton.ICON_SKIP_BACK)
+                .setSlots(CommandButton.SLOT_BACK)
                 .setSessionCommand(SESSION_COMMAND_REWIND)
                 .setDisplayName(context.getString(R.string.rewind_label))
                 .build());
 
-        buttons.add(new CommandButton.Builder(CommandButton.ICON_FAST_FORWARD)
+        buttons.add(new CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD)
+                .setSlots(CommandButton.SLOT_FORWARD)
                 .setSessionCommand(SESSION_COMMAND_FAST_FORWARD)
                 .setDisplayName(context.getString(R.string.fast_forward_label))
                 .build());

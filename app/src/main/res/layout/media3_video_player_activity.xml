@@ -1,18 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black">
+    android:background="@color/black"
+    android:orientation="vertical">
 
-    <androidx.media3.ui.PlayerView
-        android:id="@+id/player_view"
+    <FrameLayout
+        android:id="@+id/videoFrame"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent">
 
-    <de.danoeh.antennapod.ui.screen.playback.video.VideoPlayerControlsView
-        android:id="@+id/controlsView"
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/player_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <de.danoeh.antennapod.ui.screen.playback.video.VideoPlayerControlsView
+            android:id="@+id/controlsView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:theme="@style/Theme.Wxr.VideoControls" />
+
+    </FrameLayout>
+
+    <de.danoeh.antennapod.ui.screen.playback.video.UprightPlayerView
+        android:id="@+id/uprightPlayer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="?android:attr/colorBackground" />
 
-</FrameLayout>
+</LinearLayout>

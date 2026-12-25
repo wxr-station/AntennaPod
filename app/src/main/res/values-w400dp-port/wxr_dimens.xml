@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="wxr_show_cover_size">232dp</dimen>
+    <dimen name="wxr_show_cover_margin">20dp</dimen>
+</resources>

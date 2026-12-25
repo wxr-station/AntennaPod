@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="wxr_play_button_size">64dp</dimen>
+    <dimen name="wxr_play_button_radius">28dp</dimen>
+    <dimen name="wxr_skip_button_size">52dp</dimen>
+    <dimen name="wxr_show_cover_size">124dp</dimen>
+    <dimen name="wxr_show_cover_margin">20dp</dimen>
+</resources>

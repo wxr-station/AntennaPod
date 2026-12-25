@@ -36,6 +36,8 @@ import de.danoeh.antennapod.model.download.DownloadResult;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
+import de.danoeh.antennapod.model.feed.FeedMedia;
+import de.danoeh.antennapod.model.playback.MediaType;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
@@ -738,6 +740,15 @@ public class FeedItemlistFragment extends Fragment implements AdapterView.OnItem
 
         @Override
         protected void afterBindViewHolder(EpisodeItemViewHolder holder, int pos) {
+            FeedMedia media = holder.getFeedItem().getMedia();
+            boolean isVideo = media != null && media.getMediaType() == MediaType.VIDEO;
+            int height = getResources().getDimensionPixelSize(R.dimen.wxr_episode_picture_height);
+            int width = isVideo ? getResources().getDimensionPixelSize(R.dimen.wxr_episode_picture_width) : height;
+            for (View view : new View[] {holder.coverHolder, holder.placeholder, holder.cover}) {
+                view.getLayoutParams().width = width;
+                view.getLayoutParams().height = height;
+                view.requestLayout();
+            }
             holder.coverHolder.setVisibility(View.VISIBLE);
             new CoverLoader()
                     .withUri(holder.getFeedItem().getImageLocation()) // Ignore "Show episode cover" setting
