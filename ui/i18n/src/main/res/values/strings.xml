@@ -362,6 +362,13 @@
     <string name="null_value_podcast_error">The link you tapped does not contain a valid podcast URL. Please verify the link and try again, or search for the podcast manually.</string>
     <string name="no_feed_url_podcast_found_by_search">The suggested podcast did not have an RSS link, AntennaPod found a podcast that could match</string>
     <string name="authentication_notification_title">Authentication required</string>
+    <string name="access_sign_in">Sign in</string>
+    <string name="access_sign_in_title">Sign in required</string>
+    <string name="access_sign_in_message">%1$s is private. Sign in with your browser, then this podcast loads by itself.</string>
+    <string name="access_sign_in_failed">Could not sign in to %1$s.</string>
+    <string name="access_expired_title">Sign in again</string>
+    <string name="access_expired_message">Your login to %1$s has expired.</string>
+    <string name="access_expired_notification">Your login to %1$s has expired. Its podcasts can\'t update until you sign in.</string>
     <string name="confirm_mobile_download_dialog_title">Confirm mobile download</string>
     <string name="confirm_mobile_download_dialog_message">Downloading over mobile data connection is disabled in the settings. AntennaPod can download the episode later automatically when Wi-Fi is available.</string>
     <string name="confirm_mobile_download_dialog_message_vpn">- Using a VPN? Your VPN app pretends to be a mobile network (metered connection). If you want this problem fixed, contact the creators of your VPN app.\n- Not using a VPN? Open the Android Wi-Fi settings and change the type of your Wi-Fi to not be metered.</string>

@@ -267,6 +267,27 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.screen.access.AccessSignInActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|navigation"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.AntennaPod.Splash.Translucent"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.screen.access.AccessRedirectActivity"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+
+                <data android:scheme="${applicationId}"/>
+            </intent-filter>
+        </activity>
+
         <activity android:name=".activity.SelectSubscriptionActivity"
             android:label="@string/shortcut_subscription_label"
             android:icon="@drawable/ic_shortcut_subscriptions"
