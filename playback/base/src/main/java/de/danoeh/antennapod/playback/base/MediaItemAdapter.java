@@ -32,6 +32,7 @@ public class MediaItemAdapter {
     public static final String MEDIA_ID_CONFIRM_STREAMING = "confirm_streaming";
     public static final String KEY_STREAM_URL = "stream_url";
     public static final String KEY_AUTHORIZATION_HEADER = "authorization_header";
+    public static final String KEY_FALLBACK_ARTWORK = "fallback_artwork";
 
     /**
      * Create a basic media item without attached metadata.
@@ -66,8 +67,7 @@ public class MediaItemAdapter {
             metadataBuilder.setArtist(feedMedia.getFeedTitle());
         }
         if (!forBrowse) {
-            int iconSize = (int) (128 * context.getResources().getDisplayMetrics().density);
-            Bitmap bitmap = loadArtworkBitmap(context, playable, iconSize);
+            Bitmap bitmap = loadArtworkBitmap(context, playable, getArtworkSize(context));
             if (bitmap != null) {
                 ByteArrayOutputStream bos = new ByteArrayOutputStream();
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 80, bos);
@@ -81,6 +81,10 @@ public class MediaItemAdapter {
         }
         Bundle extras = new Bundle();
         extras.putString(KEY_STREAM_URL, playable.getStreamUrl());
+        if (playable instanceof FeedMedia && ((FeedMedia) playable).getItem() != null
+                && ((FeedMedia) playable).getItem().getFeed() != null) {
+            extras.putString(KEY_FALLBACK_ARTWORK, ((FeedMedia) playable).getItem().getFeed().getImageUrl());
+        }
         metadataBuilder.setExtras(extras);
         String localPlaybackUri;
         if (playable.localFileAvailable()) {
@@ -110,6 +114,10 @@ public class MediaItemAdapter {
                 .build();
     }
 
+    static int getArtworkSize(Context context) {
+        return (int) (256 * context.getResources().getDisplayMetrics().density);
+    }
+
     private static Bitmap loadArtworkBitmap(Context context, Playable playable, int iconSize) {
         try {
             String imageLocation = playable.getImageLocation();
@@ -121,6 +129,9 @@ public class MediaItemAdapter {
                     .get(500, TimeUnit.MILLISECONDS);
         } catch (Exception tr1) {
             // fall through to try feed image
+        }
+        if (playable.getImageLocation() != null && playable.getImageLocation().startsWith("http")) {
+            return null;
         }
         if (!(playable instanceof FeedMedia)) {
             return null;
