@@ -87,7 +87,7 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
     private String username = null;
     private String password = null;
     private boolean isPaused;
-    private boolean isSigningIn;
+    private boolean isSignInNeeded;
     private boolean isFeedFoundBySearch = false;
     private Dialog dialog;
     private Disposable download;
@@ -152,8 +152,9 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (isSigningIn) {
-            isSigningIn = false;
+        if (isSignInNeeded) {
+            isSignInNeeded = false;
+            dialog.dismiss();
             startFeedDownload(selectedDownloadUrl);
         }
     }
@@ -312,13 +313,12 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
         dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.access_sign_in_title)
                 .setMessage(getString(R.string.access_sign_in_message, Uri.parse(origin).getAuthority()))
-                .setPositiveButton(R.string.access_sign_in, (dialog, which) -> {
-                    isSigningIn = true;
-                    startActivity(AccessSignInActivity.createIntent(this, origin, false));
-                })
+                .setPositiveButton(R.string.access_sign_in, (dialog, which) ->
+                        startActivity(AccessSignInActivity.createIntent(this, origin, false)))
                 .setNegativeButton(R.string.cancel_label, (dialog, which) -> finish())
                 .setOnCancelListener(dialog -> finish())
                 .show();
+        isSignInNeeded = true;
     }
 
     private void parseFeed(String destination) {
