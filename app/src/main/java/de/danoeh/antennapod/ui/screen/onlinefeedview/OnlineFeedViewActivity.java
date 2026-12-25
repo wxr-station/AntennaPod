@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.Spannable;
@@ -30,6 +31,7 @@ import de.danoeh.antennapod.model.download.DownloadRequest;
 import de.danoeh.antennapod.model.download.DownloadResult;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.net.common.UrlChecker;
+import de.danoeh.antennapod.net.common.access.AccessAuth;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.preferences.screen.ParentalControlDialog;
 import de.danoeh.antennapod.net.discovery.CombinedSearcher;
@@ -49,6 +51,7 @@ import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
 import de.danoeh.antennapod.ui.common.ThemeSwitcher;
 import de.danoeh.antennapod.ui.common.ThemeUtils;
 import de.danoeh.antennapod.ui.preferences.screen.synchronization.AuthenticationDialog;
+import de.danoeh.antennapod.ui.screen.access.AccessSignInActivity;
 import de.danoeh.antennapod.ui.screen.download.DownloadErrorLabel;
 import de.danoeh.antennapod.ui.screen.feed.FeedItemlistFragment;
 import io.reactivex.rxjava3.core.Maybe;
@@ -84,6 +87,7 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
     private String username = null;
     private String password = null;
     private boolean isPaused;
+    private boolean isSignInNeeded;
     private boolean isFeedFoundBySearch = false;
     private Dialog dialog;
     private Disposable download;
@@ -143,6 +147,16 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
         super.onStart();
         isPaused = false;
         EventBus.getDefault().register(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isSignInNeeded) {
+            isSignInNeeded = false;
+            dialog.dismiss();
+            startFeedDownload(selectedDownloadUrl);
+        }
     }
 
     @Override
@@ -274,6 +288,9 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
     private void checkDownloadResult(@NonNull DownloadResult status, String destination) {
         if (status.isSuccessful()) {
             parseFeed(destination);
+        } else if (status.getReason() == DownloadError.ERROR_UNAUTHORIZED
+                && AccessAuth.getInstance().getSignInOrigin(selectedDownloadUrl) != null) {
+            showAccessSignInDialog(AccessAuth.getInstance().getSignInOrigin(selectedDownloadUrl));
         } else if (status.getReason() == DownloadError.ERROR_UNAUTHORIZED) {
             if (!isFinishing() && !isPaused) {
                 if (username != null && password != null) {
@@ -287,6 +304,21 @@ public class OnlineFeedViewActivity extends AppCompatActivity {
         } else {
             showErrorDialog(getString(DownloadErrorLabel.from(status.getReason())), status.getReasonDetailed());
         }
+    }
+
+    private void showAccessSignInDialog(String origin) {
+        if (isFinishing() || isPaused) {
+            return;
+        }
+        dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.access_sign_in_title)
+                .setMessage(getString(R.string.access_sign_in_message, Uri.parse(origin).getAuthority()))
+                .setPositiveButton(R.string.access_sign_in, (dialog, which) ->
+                        startActivity(AccessSignInActivity.createIntent(this, origin, false)))
+                .setNegativeButton(R.string.cancel_label, (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish())
+                .show();
+        isSignInNeeded = true;
     }
 
     private void parseFeed(String destination) {

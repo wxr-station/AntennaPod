@@ -18,6 +18,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
+import de.danoeh.antennapod.net.common.access.AccessAuth;
 import de.danoeh.antennapod.net.download.service.R;
 import de.danoeh.antennapod.net.download.service.feed.remote.DefaultDownloaderFactory;
 import de.danoeh.antennapod.net.download.service.feed.remote.Downloader;
@@ -210,7 +211,10 @@ public class EpisodeDownloadWorker extends Worker {
                 || status.getReason() == DownloadError.ERROR_UNAUTHORIZED
                 || status.getReason() == DownloadError.ERROR_IO_BLOCKED) {
             // Fail fast, these are probably unrecoverable
-            sendErrorNotification(request.getTitle());
+            if (AccessAuth.getInstance() == null
+                    || AccessAuth.getInstance().getSignInOrigin(request.getSource()) == null) {
+                sendErrorNotification(request.getTitle());
+            }
             return Result.failure();
         }
         sendMessage(request.getTitle(), false);
