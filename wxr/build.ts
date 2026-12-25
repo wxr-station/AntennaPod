@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const SIGNING = process.env.ANTENNAPOD_WXR_SIGNING ?? join(homedir(), ".config/antennapod-wxr/keystore.properties");
 const BUILT = "app/build/outputs/apk/free/release/app-free-release.apk";
@@ -38,7 +38,7 @@ const signing = Object.fromEntries(
 );
 run("./gradlew", ["--no-scan", "--console=plain", ":app:assembleFreeRelease"], {
   ...process.env,
-  ORG_GRADLE_PROJECT_releaseStoreFile: signing.storeFile,
+  ORG_GRADLE_PROJECT_releaseStoreFile: resolve(dirname(SIGNING), signing.storeFile),
   ORG_GRADLE_PROJECT_releaseStorePassword: signing.storePassword,
   ORG_GRADLE_PROJECT_releaseKeyAlias: signing.keyAlias,
   ORG_GRADLE_PROJECT_releaseKeyPassword: signing.keyPassword,

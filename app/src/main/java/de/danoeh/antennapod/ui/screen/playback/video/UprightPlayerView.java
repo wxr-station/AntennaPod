@@ -81,7 +81,7 @@ public class UprightPlayerView extends LinearLayout implements SeekBar.OnSeekBar
                     SkipPreferenceDialog.SkipDirection.SKIP_FORWARD, buttons.txtvFF);
             return true;
         });
-        showChapters(false);
+        updateTabContent();
     }
 
     public void setListener(VideoPlayerControlsView.ControlsListener listener) {
@@ -113,26 +113,28 @@ public class UprightPlayerView extends LinearLayout implements SeekBar.OnSeekBar
         List<Chapter> newChapters = media.getChapters() != null
                 ? media.getChapters() : Collections.emptyList();
         if (mediaId != media.getId() || chapters.size() != newChapters.size()) {
-            boolean hadChapters = mediaId == media.getId() && !chapters.isEmpty();
+            if (chapters.isEmpty() != newChapters.isEmpty()) {
+                showChapters(!newChapters.isEmpty());
+            }
             mediaId = media.getId();
             chapters = newChapters;
             chapterAdapter.setChapters(chapters);
-            if (hadChapters != !chapters.isEmpty()) {
-                showChapters(!chapters.isEmpty());
-            }
         }
         binding.seekBar.setDividerPos(PlayerTime.getChapterDividers(chapters, media.getDuration()));
         updatePosition(media.getPosition(), media.getDuration());
     }
 
     private void showChapters(boolean show) {
-        binding.tabs.getTabAt(0).view.setVisibility(show ? View.VISIBLE : View.GONE);
-        binding.tabs.selectTab(binding.tabs.getTabAt(show ? 0 : 1));
+        if (show) {
+            binding.tabs.addTab(binding.tabs.newTab().setText(R.string.chapters_label), 0, true);
+        } else {
+            binding.tabs.removeTabAt(0);
+        }
         updateTabContent();
     }
 
     private void updateTabContent() {
-        boolean chaptersSelected = binding.tabs.getSelectedTabPosition() == 0;
+        boolean chaptersSelected = binding.tabs.getTabCount() > 1 && binding.tabs.getSelectedTabPosition() == 0;
         binding.chapterList.setVisibility(chaptersSelected ? View.VISIBLE : View.GONE);
         binding.notes.setVisibility(chaptersSelected ? View.GONE : View.VISIBLE);
     }

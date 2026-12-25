@@ -1,6 +1,8 @@
 package de.danoeh.antennapod.playback.service;
 
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.media.audiofx.LoudnessEnhancer;
 import android.os.Bundle;
 import android.util.Log;
@@ -43,6 +45,7 @@ import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.model.feed.FeedPreferences;
 import de.danoeh.antennapod.model.feed.VolumeAdaptionSetting;
+import de.danoeh.antennapod.model.playback.MediaType;
 import de.danoeh.antennapod.net.common.NetworkUtils;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueue;
 import de.danoeh.antennapod.playback.base.ArtworkBitmapLoader;
@@ -63,7 +66,9 @@ import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerType;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
+import de.danoeh.antennapod.ui.appstartintent.ListenOnly;
 import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
+import de.danoeh.antennapod.ui.appstartintent.VideoPlayerActivityStarter;
 import de.danoeh.antennapod.ui.chapters.ChapterUtils;
 import de.danoeh.antennapod.ui.episodes.PlaybackSpeedUtils;
 import de.danoeh.antennapod.ui.notifications.NotificationUtils;
@@ -90,6 +95,8 @@ public class Media3PlaybackService extends MediaLibraryService {
     private Player player;
     private MediaLibrarySession mediaSession;
     private FeedMedia currentPlayable;
+    private final SharedPreferences.OnSharedPreferenceChangeListener listenOnlyListener =
+            (preferences, key) -> updateSessionActivity();
     private String pendingStreamMediaId;
     private boolean allowStreamingThisTime = false;
     private Disposable mediaLoaderDisposable;
@@ -257,13 +264,29 @@ public class Media3PlaybackService extends MediaLibraryService {
         };
         player.addListener(playerListener);
         mediaSession = new MediaLibraryService.MediaLibrarySession.Builder(this, player, sessionCallback)
-                .setSessionActivity(new MainActivityStarter(this).withOpenPlayer().getPendingIntent())
+                .setSessionActivity(getSessionActivity())
                 .setBitmapLoader(new CacheBitmapLoader(new ArtworkBitmapLoader(this)))
                 .build();
+        ListenOnly.getPreferences(this).registerOnSharedPreferenceChangeListener(listenOnlyListener);
         if (isCasting()) {
             keepServiceRunningWhileCasting();
             loadCurrentMediaWhileCasting();
         }
+    }
+
+    @OptIn(markerClass = UnstableApi.class)
+    private void updateSessionActivity() {
+        mediaSession.setSessionActivity(getSessionActivity());
+        triggerNotificationUpdate();
+    }
+
+    private PendingIntent getSessionActivity() {
+        boolean isVideo = currentPlayable != null ? currentPlayable.getMediaType() == MediaType.VIDEO
+                : PlaybackPreferences.getCurrentEpisodeIsVideo();
+        if (isVideo && !ListenOnly.isActive(this) && !isCasting()) {
+            return new VideoPlayerActivityStarter(this).getPendingIntent();
+        }
+        return new MainActivityStarter(this).withOpenPlayer().getPendingIntent();
     }
 
     @UnstableApi
@@ -474,6 +497,7 @@ public class Media3PlaybackService extends MediaLibraryService {
     @Override
     public void onDestroy() {
         PlaybackService.isRunning = false;
+        ListenOnly.getPreferences(this).unregisterOnSharedPreferenceChangeListener(listenOnlyListener);
         cancelPositionObserver();
         if (sleepTimer != null) {
             sleepTimer.stop();
@@ -606,6 +630,7 @@ public class Media3PlaybackService extends MediaLibraryService {
     @OptIn(markerClass = UnstableApi.class)
     private void switchToPlayable(FeedMedia media) {
         currentPlayable = media;
+        updateSessionActivity();
         playbackStartPosition = Math.max(currentPlayable.getPosition(), 0);
         playedDurationCountedUntil = playbackStartPosition;
 

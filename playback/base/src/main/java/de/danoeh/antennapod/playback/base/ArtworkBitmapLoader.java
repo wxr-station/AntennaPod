@@ -10,11 +10,11 @@ import androidx.media3.common.util.BitmapLoader;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.common.util.Util;
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.RequestBuilder;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 
 @UnstableApi
@@ -60,11 +60,14 @@ public class ArtworkBitmapLoader implements BitmapLoader {
 
     private ListenableFuture<Bitmap> load(String location, @Nullable String fallback) {
         return executor.submit(() -> {
-            RequestBuilder<Bitmap> request = Glide.with(context).asBitmap().load(location);
-            if (fallback != null) {
-                request = request.error(Glide.with(context).asBitmap().load(fallback));
+            try {
+                return Glide.with(context).asBitmap().load(location).submit(size, size).get();
+            } catch (ExecutionException e) {
+                if (fallback == null) {
+                    throw e;
+                }
+                return Glide.with(context).asBitmap().load(fallback).submit(size, size).get();
             }
-            return request.submit(size, size).get();
         });
     }
 }
