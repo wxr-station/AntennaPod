@@ -3,6 +3,7 @@ package de.danoeh.antennapod.playback.cast;
 import android.os.Bundle;
 import android.view.Menu;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import com.google.android.gms.cast.framework.CastButtonFactory;
 import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.common.ConnectionResult;
@@ -26,6 +27,14 @@ public abstract class CastEnabledActivity extends AppCompatActivity {
                 e.printStackTrace();
                 canCast = false;
             }
+        }
+    }
+
+    public void requestCastButton(Toolbar toolbar) {
+        if (canCast) {
+            toolbar.inflateMenu(R.menu.cast_button);
+            CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), toolbar.getMenu(),
+                    R.id.media_route_menu_item);
         }
     }
 

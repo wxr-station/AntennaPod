@@ -18,13 +18,13 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.media3.common.DeviceInfo;
 import androidx.media3.common.Player;
 import androidx.media3.common.VideoSize;
 import androidx.media3.common.util.Util;
@@ -37,6 +37,7 @@ import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.databinding.Media3VideoPlayerActivityBinding;
 import de.danoeh.antennapod.event.FeedItemEvent;
 import de.danoeh.antennapod.model.feed.FeedMedia;
+import de.danoeh.antennapod.playback.cast.CastEnabledActivity;
 import de.danoeh.antennapod.playback.service.Media3PlaybackService;
 import de.danoeh.antennapod.playback.service.PlaybackController;
 import de.danoeh.antennapod.storage.database.DBReader;
@@ -65,7 +66,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-public class Media3VideoPlayerActivity extends AppCompatActivity implements Toolbar.OnMenuItemClickListener {
+public class Media3VideoPlayerActivity extends CastEnabledActivity implements Toolbar.OnMenuItemClickListener {
     private static final String TAG = "M3VideoPlayerActivity";
     private Media3VideoPlayerActivityBinding viewBinding;
     private MediaController mediaController;
@@ -100,6 +101,7 @@ public class Media3VideoPlayerActivity extends AppCompatActivity implements Tool
 
     private void setupControlsView() {
         Toolbar toolbar = viewBinding.controlsView.getToolbar();
+        requestCastButton(toolbar);
         toolbar.inflateMenu(R.menu.wxr_video_player);
         toolbar.setOnMenuItemClickListener(this);
         toolbar.setNavigationOnClickListener(v -> {
@@ -322,7 +324,18 @@ public class Media3VideoPlayerActivity extends AppCompatActivity implements Tool
         if (mediaController == null) {
             return;
         }
+        if (mediaController.getDeviceInfo().playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) {
+            switchToListening();
+            return;
+        }
         mediaController.addListener(new Player.Listener() {
+            @Override
+            public void onDeviceInfoChanged(@NonNull DeviceInfo deviceInfo) {
+                if (deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) {
+                    switchToListening();
+                }
+            }
+
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
                 updatePlayButton();

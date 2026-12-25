@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 const SIGNING = process.env.ANTENNAPOD_WXR_SIGNING ?? join(homedir(), ".config/antennapod-wxr/keystore.properties");
-const BUILT = "app/build/outputs/apk/free/release/app-free-release.apk";
+const BUILT = "app/build/outputs/apk/play/release/app-play-release.apk";
 const OUTPUT_DIR = "app/build/wxr";
 
 const HELP = `Builds and signs the release APK of this fork, see wxr/README.md.
@@ -36,7 +36,7 @@ const signing = Object.fromEntries(
     .filter((line) => line.includes("="))
     .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
 );
-run("./gradlew", ["--no-scan", "--console=plain", ":app:assembleFreeRelease"], {
+run("./gradlew", ["--no-scan", "--console=plain", ":app:assemblePlayRelease"], {
   ...process.env,
   ORG_GRADLE_PROJECT_releaseStoreFile: resolve(dirname(SIGNING), signing.storeFile),
   ORG_GRADLE_PROJECT_releaseStorePassword: signing.storePassword,

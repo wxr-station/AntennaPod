@@ -19,8 +19,8 @@ that new releases merge easily.
     nix-shell wxr/shell.nix --run './gradlew --no-scan :app:assembleFreeDebug'
     nix-shell wxr/shell.nix --run wxr/build.ts
 
-The second command builds the signed release, `app/build/wxr/antennapod-<version>.apk`. It uses the `free` flavor, the
-one without Google Cast, as F-Droid does.
+The second command builds the signed release, `app/build/wxr/antennapod-<version>.apk`. It uses the `play` flavor, the
+one with Google Cast, as on Google Play.
 
 The version is upstream's with `-wxr.<n>` behind it, set in `app/build.gradle`.
 
